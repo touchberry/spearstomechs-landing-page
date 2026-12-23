@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spears to Mechs: fast turn-based 4X strategy for iPhone</title>
+<meta name="description" content="Lead one of five tribes from the first village to giant mechs. A fast, turn-based 4X strategy game, coming to iPhone.">
+<link rel="canonical" href="https://spearstomechs.com/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Spears to Mechs">
+<meta property="og:description" content="Fast turn-based 4X strategy. One place, five eras. Coming to iPhone.">
+<meta property="og:url" content="https://spearstomechs.com/">
+<meta property="og:image" content="https://spearstomechs.com/assets/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#F6C667">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
+<link rel="preload" as="image" href="assets/era-1.webp">
+<style>
+:root{--ink:#17212a;--plains:#b5cb86;--sea:#7cc3ce;--night:#132029;--ivory:#f4eedd;--amber:#f0b43c;--blue:#3f74d6;--sky:#f6c667;--wd:62;--gut:clamp(20px,5vw,72px)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);background:var(--sky);font:400 clamp(17px,1.15vw,20px)/1.5 Archivo,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}
+h2{font-weight:850;font-stretch:112%;font-size:clamp(34px,5.2vw,76px);line-height:1;letter-spacing:-.022em;text-wrap:balance}
+h3{font-weight:800;font-stretch:108%;font-size:clamp(22px,1.9vw,30px);line-height:1.15;letter-spacing:-.01em}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:4px;border-radius:4px}
+
+/* one place, five eras */
+.stage{background:var(--sky);transition:background-color .9s ease;overflow:hidden;padding:clamp(16px,1.8vw,26px) 0 22px;min-height:min(100svh,1100px);display:flex;flex-direction:column}
+.stage h1{text-align:center;font-weight:900;font-stretch:calc(var(--wd)*1%);font-variation-settings:"wdth" var(--wd);font-size:min(8.3vw,15svh);line-height:.94;letter-spacing:-.02em;white-space:nowrap;transition:font-variation-settings .9s cubic-bezier(.3,.9,.3,1)}
+.m{display:none}
+.lede{text-align:center;font-size:clamp(18px,1.6vw,25px);font-weight:500;margin:clamp(8px,1vw,14px) auto 0;padding:0 var(--gut);text-wrap:balance}
+.scene{--h:clamp(300px,calc(min(100svh,1100px) - min(8.3vw,15svh) - 240px),820px);position:relative;width:min(100%,calc(var(--h)*1.9));aspect-ratio:1800/948;margin:auto auto 0}
+.scene img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0}
+.scene img.was{opacity:1}
+.scene img.on{opacity:1;z-index:1;transition:opacity .7s ease}
+.rail{width:min(760px,calc(100% - 2*var(--gut)));margin:-6px auto 0;z-index:2;position:relative}
+.say{text-align:center;font-weight:600;min-height:1.5em;margin:0 0 30px}
+.rail input{-webkit-appearance:none;appearance:none;display:block;width:100%;height:50px;margin:0;background:none;cursor:grab;touch-action:pan-y}
+.rail input:active{cursor:grabbing}
+.rail input::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:var(--ink)}
+.rail input::-moz-range-track{height:8px;border-radius:4px;background:var(--ink)}
+.rail input::-webkit-slider-thumb{-webkit-appearance:none;width:60px;height:75px;margin-top:-56px;background:var(--th) center/contain no-repeat;border:0}
+.rail input::-moz-range-thumb{width:60px;height:75px;background:var(--th) center/contain no-repeat;border:0;border-radius:0}
+.eras{display:flex;justify-content:space-between;margin:-10px 0 0;padding:0;list-style:none}
+.eras li{width:60px;display:flex;justify-content:center}
+.eras button{all:unset;cursor:pointer;font-weight:600;padding:8px 6px;white-space:nowrap}
+.eras button[aria-pressed=true]{font-weight:850}
+.eras button:focus-visible{outline:3px solid var(--ink);border-radius:4px}
+
+/* the game in the hand */
+.play{background:var(--plains);padding:clamp(64px,9vw,140px) var(--gut)}
+.play h2{max-width:13ch}
+.phones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,5vw,88px);margin-top:clamp(36px,5vw,72px);max-width:1280px}
+.phones figure{margin:0}
+.phones figure:nth-child(2){margin-top:clamp(0px,7vw,110px)}
+.phones figure:nth-child(3){margin-top:clamp(0px,3vw,48px)}
+.phones img{width:100%;height:auto;display:block;border-radius:clamp(20px,2.6vw,40px);border:clamp(5px,.55vw,9px) solid var(--ink)}
+.phones h3{margin:22px 0 6px}
+
+/* tribes */
+.tribes{background:var(--night);color:var(--ivory);padding:clamp(64px,8vw,124px) var(--gut)}
+.tribes ul{list-style:none;margin:clamp(32px,4vw,60px) 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(18px,2.6vw,44px)}
+.tribes .em{width:clamp(84px,9.4vw,150px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;margin-bottom:18px}
+.tribes .em img{width:70%}
+.tribes h3{margin-bottom:6px}
+.tribes p{color:#c6d0d4}
+
+/* maps */
+.maps{background:var(--sea);padding:clamp(64px,8vw,124px) 0 clamp(40px,5vw,80px)}
+.maps .in{padding:0 var(--gut);display:flex;flex-wrap:wrap;gap:24px 60px;justify-content:space-between;align-items:end}
+.maps h2{max-width:12ch}
+.pick{display:flex;flex-wrap:wrap;gap:8px}
+.pick button{font:700 1em Archivo,sans-serif;color:var(--ink);background:none;border:2px solid var(--ink);border-radius:999px;padding:9px 18px;cursor:pointer}
+.pick button[aria-pressed=true]{background:var(--ink);color:var(--ivory)}
+.board{position:relative;aspect-ratio:1700/880;width:min(1300px,100%);margin:clamp(10px,2vw,30px) auto 0}
+.board img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .35s}
+.board img.on{opacity:1}
+.board+p{text-align:center;padding:0 var(--gut);font-weight:600;min-height:3em;max-width:60ch;margin:0 auto}
+
+/* promises */
+.fair{background:var(--ivory);padding:clamp(64px,8vw,124px) var(--gut)}
+.fair dl{margin:0;display:grid;gap:clamp(30px,4vw,58px);max-width:1200px}
+.fair dl>div{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:8px clamp(24px,5vw,80px);align-items:end}
+.fair dt{font-weight:850;font-stretch:112%;font-size:clamp(30px,4.3vw,62px);line-height:1;letter-spacing:-.02em}
+.fair dd{margin:0;max-width:44ch}
+
+.end{background:var(--amber);padding:clamp(56px,7vw,104px) var(--gut) 36px}
+.end .row{display:flex;gap:clamp(20px,3vw,40px);align-items:center;flex-wrap:wrap}
+.end .row img{width:clamp(96px,11vw,168px);height:auto}
+.end .row p{max-width:44ch;margin-top:12px}
+footer{margin-top:clamp(48px,6vw,88px);display:flex;flex-wrap:wrap;gap:6px 28px;font-size:16px}
+footer span{margin-right:auto}
+
+@media (max-width:760px){
+ .stage{min-height:0;padding-top:26px}
+ .stage h1{font-size:14.4vw}
+ .m{display:inline}
+ .scene{width:148%;margin-left:-24%;margin-top:0}
+ .rail{margin-top:0}
+ .say{min-height:3em;margin-bottom:26px;display:grid;place-items:center;text-wrap:balance}
+ .eras button{font-size:14px;padding:8px 0}
+ .phones{grid-template-columns:1fr;gap:52px;justify-items:center}
+ .phones figure,.phones figure:nth-child(n){margin-top:0;max-width:330px}
+ .tribes ul{grid-template-columns:1fr;gap:24px}
+ .tribes li{display:grid;grid-template-columns:76px 1fr;column-gap:18px;align-items:center}
+ .tribes .em{width:76px;margin:0;grid-row:1/3}
+ .tribes h3{margin:0;align-self:end}.tribes p{align-self:start}
+ .board{width:135%;margin-left:-17.5%}
+ .maps{overflow:hidden}
+ .fair dl>div{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main>
+<section class="stage" id="top" aria-label="One place through five eras">
+ <h1>Spears to <br class="m">Mechs</h1>
+ <p class="lede">Fast turn-based 4X strategy, coming to iPhone.</p>
+ <div class="scene" id="scene">
+  <img src="assets/era-1.webp" class="on" alt="Ancient era: a few huts, one field, and warriors in blue and red.">
+  <img src="assets/era-2.webp" alt="Medieval era: a walled town with a harbour, knights and a galley.">
+  <img src="assets/era-3.webp" alt="Industrial era: factories, a railway, early tanks and a biplane.">
+  <img src="assets/era-4.webp" alt="Modern era: high-rises, an oil derrick, battle tanks and destroyers.">
+  <img src="assets/era-5.webp" alt="Future era: a glass metropolis, drones and giant mechs.">
+ </div>
+ <div class="rail">
+  <p class="say" id="say" aria-live="polite">A few huts, one field and your first warriors.</p>
+  <input type="range" id="era" min="1" max="5" step="1" value="1" aria-label="Era" aria-valuetext="Ancient">
+  <ol class="eras" id="eras"><li><button type="button">Ancient</button></li><li><button type="button">Medieval</button></li><li><button type="button">Industrial</button></li><li><button type="button">Modern</button></li><li><button type="button">Future</button></li></ol>
+ </div>
+</section>
+
+<section class="play">
+ <h2>An empire you can run with one thumb</h2>
+ <div class="phones">
+  <figure><img src="assets/screen-explore.webp" width="780" height="1688" loading="lazy" alt="A lone warrior beside the first town, with the rest of the map under cloud."><figcaption><h3>Explore the cloud</h3><p>You start knowing almost nothing. Find villages, resources and rivals before they find you.</p></figcaption></figure>
+  <figure><img src="assets/screen-city.webp" width="780" height="1688" loading="lazy" alt="City sheet with population, income and units to buy."><figcaption><h3>Grow your cities</h3><p>Each new level is a choice between two rewards, such as more gold or more science.</p></figcaption></figure>
+  <figure><img src="assets/screen-tech.webp" width="780" height="1688" loading="lazy" alt="Tech tree with 25 technologies from agriculture to fusion power."><figcaption><h3>Invent the next era</h3><p>25 technologies lead from farming to fusion power, and decide what your army can become.</p></figcaption></figure>
+ </div>
+</section>
+
+<section class="tribes">
+ <h2>Five tribes, five first moves</h2>
+ <ul>
+  <li><div class="em" style="background:#e3b83f"><img src="assets/emblem_heyuan.svg" alt=""></div><h3>Hearthfield</h3><p>Farmers. Their cities grow early.</p></li>
+  <li><div class="em" style="background:#d8503a"><img src="assets/emblem_yanlu.svg" alt=""></div><h3>Stoneforge</h3><p>Mountain smiths. Mines and gold from the first turns.</p></li>
+  <li><div class="em" style="background:#2fa79a"><img src="assets/emblem_shuofeng.svg" alt=""></div><h3>Northwind</h3><p>Steppe riders. Archers and cavalry from turn one.</p></li>
+  <li><div class="em" style="background:#8e62cc"><img src="assets/emblem_mochuan.svg" alt=""></div><h3>Inkriver</h3><p>Scholars. Science from the first turns.</p></li>
+  <li><div class="em" style="background:#3f74d6"><img src="assets/emblem_chaofan.svg" alt=""></div><h3>Tidesail</h3><p>Sea folk. Fisheries and boats from the start.</p></li>
+ </ul>
+</section>
+
+<section class="maps">
+ <div class="in"><h2>A new map every game</h2>
+ <div class="pick" id="pick" role="group" aria-label="Map type"><button type="button">Continents</button><button type="button">Islands</button><button type="button">Rivers</button><button type="button">Lakes</button><button type="button">Dryland</button></div></div>
+ <div class="board" id="board">
+  <img data-src="assets/map-continents.webp" alt="Two continents split by sea."><img data-src="assets/map-islands.webp" alt="Many small islands."><img data-src="assets/map-rivers.webp" alt="Land cut by winding rivers."><img data-src="assets/map-lakes.webp" alt="Land dotted with small lakes."><img data-src="assets/map-dryland.webp" alt="Large deserts with green oases.">
+ </div>
+ <p id="mapsay" aria-live="polite"></p>
+</section>
+
+<section class="fair">
+ <dl>
+  <div><dt>No dice</dt><dd>Tap an enemy and you see exactly what the attack will do. Then it does that.</dd></div>
+  <div><dt>No bonus gold</dt><dd>Easy, normal or hard, the computer earns what you would earn. Hard is bolder and knows the whole map.</dd></div>
+  <div><dt>No signal needed</dt><dd>Play against one to three computer rivals anywhere, or pass the phone around.</dd></div>
+ </dl>
+</section>
+
+<section class="end">
+ <div class="row"><img src="assets/icon.png" width="256" height="256" alt="Spears to Mechs app icon: an ancient warrior faces a future soldier."><div><h2>Coming to iPhone</h2><p>We are testing it now. Questions, or want to try it early? Write to <a href="mailto:support@touchberry.net?subject=Spears%20to%20Mechs">support@touchberry.net</a>.</p></div></div>
+ <footer><span>© 2026 Touchberry Inc.</span><a href="https://www.touchberry.net/">More apps by Touchberry</a><a href="https://privacy.touchberry.net/">Privacy policy</a></footer>
+</section>
+</main>
+<script>
+(function(){
+ var E=[["Ancient","#F6C667",62,"warrior","A few huts, one field and your first warriors."],["Medieval","#EBB987",78,"spearman","Walls go up, knights ride out, galleys leave the harbour."],["Industrial","#D3C0A6",94,"musketeer","Railways, oil and the first tanks."],["Modern","#A9D3DD",110,"modern_infantry","Bombers, destroyers and rocket artillery."],["Future","#63CBD8",125,"giant_mech","Drone swarms, railgun battleships and giant mechs."]];
+ var cur=-1,$=function(i){return document.getElementById(i)},root=document.documentElement,range=$("era"),imgs=$("scene").children,btn=$("eras").querySelectorAll("button"),timer,meta=document.querySelector('meta[name=theme-color]');
+ E.forEach(function(e){new Image().src="assets/thumb-"+e[3]+".png"});
+ function show(n){if(n===cur)return;var e=E[n];root.style.setProperty("--sky",e[1]);root.style.setProperty("--wd",e[2]);root.style.setProperty("--th","url(assets/thumb-"+e[3]+".png)");meta.content=e[1];$("say").textContent=e[4];range.value=n+1;range.setAttribute("aria-valuetext",e[0]);
+  for(var i=0;i<5;i++){imgs[i].className=i===n?"on":(i===cur?"was":"");btn[i].setAttribute("aria-pressed",i===n)}var old=cur;cur=n;if(old>=0)setTimeout(function(){if(imgs[old].className==="was")imgs[old].className=""},750)}
+ function stop(){clearInterval(timer)}
+ range.addEventListener("input",function(){stop();show(range.value-1)});
+ btn.forEach(function(b,i){b.addEventListener("click",function(){stop();show(i)})});
+ range.addEventListener("pointerdown",stop);
+ show(0);
+ if(!matchMedia("(prefers-reduced-motion:reduce)").matches&&!/[?&]still/.test(location.search))window.addEventListener("load",function(){var n=0;timer=setInterval(function(){show(++n);if(n===4)stop()},1700)});
+ var q=/[?&]era=(\d)/.exec(location.search);if(q)show(q[1]-1);
+ var M=["Rivals on other shores. You will need a navy to finish the job.","An island each, and the rest are up for grabs.","Rivers part the rivals. Hold the fords, or build a bridge.","Ponds everywhere, and no straight road to anyone.","Wide deserts with oil under them, and little green to share."],pb=$("pick").children,mi=$("board").children;
+ function map(n){for(var i=0;i<5;i++){if(i===n&&!mi[i].src)mi[i].src=mi[i].dataset.src;mi[i].classList.toggle("on",i===n);pb[i].setAttribute("aria-pressed",i===n)}$("mapsay").textContent=M[n]}
+ [].forEach.call(pb,function(b,i){b.addEventListener("click",function(){map(i)})});map(1);
+})();
+</script>
+</body>
+</html>
